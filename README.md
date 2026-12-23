@@ -1,42 +1,16 @@
-# Hostel Room Reservation — Website Environment
+﻿# Hostel Room Reservation
 
-A PHP and MySQL starter environment for the IMS-207 / IMS-301 2026 Fall term project. The package contains the agreed project foundation, the selected Dribbble design reference, and a ready-to-open directory scaffold.
+PHP and MySQL course project with a design preview, a PHP starter page, database connection setup, and SQL scripts. Reservation and admin functionality remain to be implemented.
 
-**Status:** structure and planning documents are prepared. Booking, admin, database, and page functionality have not been implemented yet.
+Open the repository root in VS Code. PHP with PDO MySQL is required. Keep credentials in the ignored root `.env`; copy `.env.example` only if `.env` does not already exist. See [Railway MySQL setup](docs/09-mysql-setup.md) for tunnel and direct-connection settings.
 
-## Requirements for local development
+From PowerShell at the repository root:
 
-- PHP 8.1+ with PDO MySQL enabled
-- MySQL 8+ or MariaDB equivalent
-- Apache (for example through XAMPP) or PHP's built-in development server
-- A code editor such as VS Code
-
-## Start later
-
-1. Copy `.env.example` to `.env` and add local database settings. Never publish real credentials.
-2. Create the database and add schema/seed instructions when implementation begins.
-3. Serve the `public/` directory as the document root.
-4. Follow `docs/07-build-roadmap.md` in order.
-
-## Structure
-
-```text
-app/                 Application code, grouped by responsibility
-  Controllers/       Public and admin request handling
-  Core/              Shared application foundations
-  Models/            Database entities and queries
-  Services/          Reservation and availability rules
-  Views/             Page templates
-config/              Local configuration templates
-database/            Schema and fictional seed data (to be created)
-docs/                Scope, requirements, data model, UI, security, roadmap
-public/              Web document root and public assets
-  assets/css/        Stylesheets
-  assets/js/         Browser scripts
-  assets/images/     Public images
-routes/              Route map
-storage/logs/        Local logs; do not commit runtime logs
-storage/uploads/     Reserved for future uploads; no upload feature is in scope
+```powershell
+& "C:\xampp\php\php.exe" config/check-database.php
+& "C:\xampp\php\php.exe" -S localhost:8000 -t public
 ```
 
-See `docs/05-interface-plan.md` for the selected design reference. Colors remain open for later review. See `docs/01-project-brief.md` and `docs/02-requirements.md` before implementing features.
+Open `http://localhost:8000/` for the starter page or `http://localhost:8000/design-preview/` for the complete static design preview. The preview is separate from the PHP application. See [design/README.md](design/README.md) for its source and limitations. Serve only `public/` as the document root.
+
+The `app/`, `config/`, `database/`, `docs/`, `public/`, `routes/`, `storage/`, and `design/` directories hold the application, configuration, SQL, project documentation, public assets, routes, local files, and design source respectively. The schema and fictional seed scripts are for a later initialization stage; do not run them until the target database is reviewed.

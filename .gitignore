@@ -1,4 +1,34 @@
 .env
+.env.*
+!.env.example
+
+# Local editor and Railway settings
+.vscode/
+.railway/
+.railway
+railway.toml.local
+
+# Private keys, certificates, and local database backups
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+id_rsa*
+id_ed25519*
+*.sql.gz
+*.sql.zip
+*.dump
+*.dump.sql
+*.bak
+*.backup
+*.sql
+!/database/schema.sql
+!/database/seed.sql
+
+/storage/certs/*
+!/storage/certs/.gitkeep
 /storage/logs/*
 !/storage/logs/.gitkeep
 /storage/uploads/*

@@ -1,0 +1,5 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; color: #24312e; background: #f6f5f0; }
+.starter { max-width: 760px; margin: 12vh auto; padding: 2rem; }
+.eyebrow { font-size: .85rem; font-weight: 600; color: #45675e; }
+h1 { line-height: 1.15; }
