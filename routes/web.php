@@ -6,8 +6,9 @@ function e($value): string { return htmlspecialchars((string) $value, ENT_QUOTES
 function url(string $page, array $params = []): string { return '/index.php?' . http_build_query(['page' => $page] + $params); }
 function input(array $source, string $key, string $default = ''): string { return isset($source[$key]) && is_string($source[$key]) ? trim($source[$key]) : $default; }
 function fieldError(array $errors, string $key): string { return isset($errors[$key]) ? '<span class="field-error">' . e($errors[$key]) . '</span>' : ''; }
+require_once PROJECT_ROOT . '/app/core/stay.php';
 
-$rooms = json_decode((string) file_get_contents(PROJECT_ROOT . '/app/Data/rooms.json'), true, 512, JSON_THROW_ON_ERROR);
+$rooms = json_decode((string) file_get_contents(PROJECT_ROOT . '/app/data/rooms.json'), true, 512, JSON_THROW_ON_ERROR);
 $roomMap = array_column($rooms, null, 'id');
 $requests = [
  ['id'=>'HV-1042', 'guest'=>'Alex Morgan', 'room'=>'Private Double', 'stay'=>'12–15 May', 'guests'=>2, 'status'=>'Pending'],
@@ -39,11 +40,11 @@ if (!@session_start()) {
 header('Cache-Control: no-store, private');
 if (empty($_SESSION['booking_csrf'])) $_SESSION['booking_csrf'] = bin2hex(random_bytes(32));
 if ($isAdmin) {
-    require PROJECT_ROOT . '/app/Controllers/AdminController.php';
+    require PROJECT_ROOT . '/app/controllers/admincontroller.php';
     return;
 }
 if ($isMemberPage) {
-    require PROJECT_ROOT . '/app/Controllers/MemberController.php';
+    require PROJECT_ROOT . '/app/controllers/membercontroller.php';
     return;
 }
 $roomId = $page === 'booking' && $_SERVER['REQUEST_METHOD'] === 'POST'
@@ -51,19 +52,28 @@ $roomId = $page === 'booking' && $_SERVER['REQUEST_METHOD'] === 'POST'
 $room = $roomMap[$roomId] ?? null;
 $type = input($_GET, 'type');
 $guests = input($_GET, 'guests');
+$checkin = input($_GET, 'checkin');
+$checkout = input($_GET, 'checkout');
+$searchError = '';
+$nights = null;
+if ($checkin !== '' || $checkout !== '') {
+    $nights = Stay::nights($checkin, $checkout);
+    if ($nights === null) $searchError = 'Choose a valid check-in date today or later and a later check-out date.';
+}
 $roomTypes = [];
 $filtered = [];
 if (in_array($page, ['home', 'rooms', 'room', 'booking'], true)) {
     try {
-        require_once PROJECT_ROOT . '/app/Models/Room.php';
-        $pdo = Database::connect(require PROJECT_ROOT . '/config/database.php');
+        require_once PROJECT_ROOT . '/app/models/room.php';
+        $pdo = Database::connect(require PROJECT_ROOT . '/config/config.php');
         $repository = new Room($pdo);
         if ($page === 'home') {
             $rooms = $repository->active('', null, 3);
         } elseif ($page === 'rooms') {
             $roomTypes = $repository->types();
             $validGuests = $guests === '' || (ctype_digit($guests) && (int) $guests >= 1 && (int) $guests <= 255);
-            $filtered = $validGuests ? $repository->active($type, $guests === '' ? null : (int) $guests) : [];
+            $filtered = $validGuests && $searchError === '' ? $repository->active($type, $guests === '' ? null : (int) $guests, null, $nights === null ? null : $checkin, $nights === null ? null : $checkout) : [];
+            if ($nights !== null) foreach ($filtered as &$item) { $item['nights'] = $nights; $item['total'] = Stay::total((string)$item['price'], $nights); } unset($item);
         } elseif ($page === 'room') {
             $id = filter_var($roomId, FILTER_VALIDATE_INT, ['options'=>['min_range'=>1, 'max_range'=>4294967295]]);
             $room = $id === false ? null : $repository->findActive($id);
@@ -87,7 +97,7 @@ if (in_array($page, ['home', 'rooms', 'room', 'booking'], true)) {
 }
 $fieldErrors = [];
 $errors = [];
-$values = ['name'=>'', 'email'=>'', 'phone'=>'', 'checkin'=>'', 'checkout'=>'', 'guests'=>'1', 'notes'=>''];
+$values = ['name'=>'', 'email'=>'', 'phone'=>'', 'checkin'=>$nights !== null ? $checkin : '', 'checkout'=>$nights !== null ? $checkout : '', 'guests'=>'1', 'notes'=>''];
 $confirmationReference = $page === 'result' ? ($_SESSION['reservation_reference'] ?? null) : null;
 if ($page === 'booking' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($values as $key => $value) $values[$key] = input($_POST, $key, $value);
@@ -107,7 +117,7 @@ if ($page === 'booking' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!ctype_digit($values['guests']) || (int)$values['guests'] < 1 || !$room || (int)$values['guests'] > $room['capacity']) $fieldErrors['guests'] = 'Choose a guest count within the room capacity.';
     if (!$errors && !$fieldErrors) {
         try {
-            require_once PROJECT_ROOT . '/app/Models/Reservation.php';
+            require_once PROJECT_ROOT . '/app/models/reservation.php';
             $memberId = isset($_SESSION['member_id']) && is_int($_SESSION['member_id']) && $_SESSION['member_id'] > 0 ? $_SESSION['member_id'] : null;
             $reference = (new Reservation($pdo))->create((int) $roomId, $values, $memberId);
             $_SESSION['reservation_reference'] = $reference;
@@ -126,4 +136,6 @@ if ($page === 'booking' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
-require PROJECT_ROOT . '/app/Views/layouts/main.php';
+$stayNights = Stay::nights($values['checkin'], $values['checkout']);
+$stayTotal = $stayNights !== null && $room ? Stay::total((string)$room['price'], $stayNights) : null;
+require PROJECT_ROOT . '/app/views/layouts/main.php';

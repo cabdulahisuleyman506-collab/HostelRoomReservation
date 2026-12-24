@@ -58,6 +58,15 @@
   if (form) {
     const select = form.elements.room;
     const summary = document.querySelector('#booking-summary');
+    const updateTotal = () => {
+      const a = form.elements.checkin.value;
+      const b = form.elements.checkout.value;
+      const days = (Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000;
+      const price = Number(select.selectedOptions[0].dataset.price);
+      summary.querySelector('#summary-total').textContent = Number.isInteger(days) && days > 0 && Number.isFinite(price)
+        ? `${days} ${days === 1 ? 'night' : 'nights'}: €${(price * days).toFixed(2)} total (estimate)`
+        : 'Select dates to see your total.';
+    };
     const updateRoom = () => {
       const room = select.selectedOptions[0].dataset;
       form.elements.guests.max = room.capacity;
@@ -65,6 +74,7 @@
       summary.querySelector('img').alt = room.imageAlt;
       summary.querySelector('h2').textContent = room.name;
       summary.querySelector('#summary-price').textContent = 'From €' + room.price + ' / night';
+      updateTotal();
     };
     select.addEventListener('change', updateRoom);
     form.elements.checkin.addEventListener('change', () => {
@@ -73,6 +83,8 @@
         date.setDate(date.getDate() + 1);
         form.elements.checkout.min = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
       }
+      updateTotal();
     });
+    form.elements.checkout.addEventListener('change', updateTotal);
   }
 })();

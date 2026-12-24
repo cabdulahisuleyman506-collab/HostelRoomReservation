@@ -8,7 +8,7 @@ if (PHP_SAPI !== 'cli') {
 }
 try {
     require __DIR__ . '/bootstrap.php';
-    $config = require __DIR__ . '/database.php';
+    $config = require __DIR__ . '/config.php';
     $pdo = Database::connect($config);
     $statement = $pdo->prepare('SELECT 1');
     $statement->execute();

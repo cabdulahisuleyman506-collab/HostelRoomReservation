@@ -37,10 +37,8 @@ final class Database
             }
             $options[PDO::MYSQL_ATTR_SSL_CA] = $ca;
             $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
-        } elseif (!in_array($config['host'], ['localhost', '127.0.0.1', '::1'], true)
-            && !(getenv('RAILWAY_ENVIRONMENT_ID') !== false
-                && getenv('DB_ALLOW_RAILWAY_PRIVATE') === 'true'
-                && strtolower($config['host']) === 'mysql.railway.internal')) {
+        } elseif (!in_array($config['host'], $config['local_hosts'], true)
+            && !($config['railway_private_allowed'] && strtolower($config['host']) === $config['railway_private_host'])) {
             throw new RuntimeException('TLS is required for a remote database.');
         }
         $dsn = "mysql:host={$config['host']};port={$port};dbname={$config['database']};charset=utf8mb4";

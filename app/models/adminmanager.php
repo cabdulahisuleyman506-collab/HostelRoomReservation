@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-require_once PROJECT_ROOT . '/app/Core/RoomImages.php';
+require_once PROJECT_ROOT . '/app/core/roomimages.php';
 
 final class AdminConflict extends RuntimeException {}
 final class AdminNotFound extends RuntimeException {}

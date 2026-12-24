@@ -7,6 +7,10 @@ final class RoomImages
 {
     public static function forRoom(string $name, ?string $storedPath): array
     {
+        if (is_string($storedPath) && preg_match('~^/photo\.php\?file=([a-f0-9]{48}\.(?:jpg|png))$~D', $storedPath, $match) && is_file(PROJECT_ROOT . '/storage/uploads/' . $match[1])) {
+            $original = self::forRoom($name, null);
+            return ['path'=>$storedPath, 'alt'=>$name . ' interior', 'gallery'=>$original['gallery']];
+        }
         $photos = [
             'Private Double' => ['private-double', 'Bright private double room with a queen bed and oak furnishings', ['bed-detail', 'window-seat']],
             'Social Dorm' => ['social-dorm', 'Shared dorm with oak bunk beds and teal privacy curtains', ['lockers', 'window-seat']],

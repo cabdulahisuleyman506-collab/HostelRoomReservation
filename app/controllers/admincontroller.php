@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-require_once PROJECT_ROOT . '/app/Models/AdminManager.php';
-require_once PROJECT_ROOT . '/app/Core/LoginRateLimiter.php';
+require_once PROJECT_ROOT . '/app/models/adminmanager.php';
+require_once PROJECT_ROOT . '/app/core/loginratelimiter.php';
+require_once PROJECT_ROOT . '/app/core/roomupload.php';
 if (empty($_SESSION['admin_csrf'])) $_SESSION['admin_csrf'] = bin2hex(random_bytes(32));
 $adminErrors = [];
 $adminFieldErrors = [];
@@ -31,7 +32,7 @@ if ($page === 'admin-login' && $adminSignedIn) { header('Location: ' . url('admi
 $admin = null;
 try {
     if ($method !== 'INVALID') {
-        $admin = new AdminManager(Database::connect(require PROJECT_ROOT . '/config/database.php'));
+        $admin = new AdminManager(Database::connect(require PROJECT_ROOT . '/config/config.php'));
         if ($adminSignedIn && !$admin->exists($_SESSION['admin_id'])) {
             unset($_SESSION['admin_id'], $_SESSION['admin_csrf']);
             if (!session_regenerate_id(true)) throw new RuntimeException('Session regeneration failed.');
@@ -76,10 +77,21 @@ try {
                 if (!ctype_digit($roomValues['capacity']) || (int)$roomValues['capacity']<1 || (int)$roomValues['capacity']>255) $adminFieldErrors['capacity']='Enter a capacity from 1 to 255.';
                 if (!preg_match('/^(?:0|[1-9][0-9]{0,7})(?:\.[0-9]{1,2})?$/D',$roomValues['price_per_night'])) $adminFieldErrors['price_per_night']='Enter a non-negative price with at most two decimal places.';
                 $image=$roomValues['image_path'];
-                if ($image!=='' && (strlen($image)>255 || !preg_match('~^/assets/images/[A-Za-z0-9_-]+\.(?:webp|png|jpe?g)$~iD',$image) || !is_file(PROJECT_ROOT.'/public'.$image))) $adminFieldErrors['image_path']='Use the path of an existing image in /assets/images/.';
+                $existingUpload = $existing && $image === ($existing['image_path'] ?? null) && preg_match('~^/photo\.php\?file=[a-f0-9]{48}\.(?:jpg|png)$~D', $image);
+                if ($image!=='' && !$existingUpload && (strlen($image)>255 || !preg_match('~^/assets/images/(?:rooms/|amenities/|details/)?[A-Za-z0-9_-]+\.(?:webp|png|jpe?g)$~iD',$image) || !is_file(PROJECT_ROOT.'/public'.$image))) $adminFieldErrors['image_path']='Use the path of an existing local image.';
                 if (!$adminFieldErrors && !$adminErrors) {
-                    try { $admin->saveRoom($id,$roomValues); $_SESSION['admin_flash']='Room saved.'; header('Location: '.url('admin-rooms'),true,303); exit; }
-                    catch (PDOException $error) { if ((int)($error->errorInfo[1] ?? 0)===1062) $adminFieldErrors['name']='A room with that name already exists.'; else throw $error; }
+                    $newUpload = null;
+                    try {
+                        if (isset($_FILES['photo']) && ($_FILES['photo']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                            $newUpload = RoomUpload::store($_FILES['photo']);
+                            $roomValues['image_path'] = $newUpload;
+                        }
+                        $admin->saveRoom($id,$roomValues); $_SESSION['admin_flash']='Room saved.'; header('Location: '.url('admin-rooms'),true,303); exit;
+                    } catch (InvalidArgumentException $error) { $adminFieldErrors['photo']=$error->getMessage(); }
+                    catch (Throwable $error) {
+                        if ($newUpload !== null) @unlink(PROJECT_ROOT . '/storage/uploads/' . substr($newUpload, strlen('/photo.php?file=')));
+                        if ($error instanceof PDOException && (int)($error->errorInfo[1] ?? 0)===1062) $adminFieldErrors['name']='A room with that name already exists.'; else throw $error;
+                    }
                 }
             }
         }
@@ -110,4 +122,4 @@ try {
 }
 // Invalid CSRF requests do not render forms with uninitialized data.
 if ($method === 'INVALID') { $page='admin-csrf-error'; $title='Form expired'; }
-require PROJECT_ROOT . '/app/Views/layouts/main.php';
+require PROJECT_ROOT . '/app/views/layouts/main.php';

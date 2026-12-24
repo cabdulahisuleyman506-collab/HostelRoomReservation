@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-require_once PROJECT_ROOT . '/app/Models/Member.php';
-require_once PROJECT_ROOT . '/app/Core/LoginRateLimiter.php';
+require_once PROJECT_ROOT . '/app/models/member.php';
+require_once PROJECT_ROOT . '/app/core/loginratelimiter.php';
 if (empty($_SESSION['member_csrf'])) $_SESSION['member_csrf']=bin2hex(random_bytes(32));
 $memberErrors=[]; $memberFieldErrors=[]; $memberValues=['name'=>'','email'=>''];
 $memberSignedIn=isset($_SESSION['member_id']) && is_int($_SESSION['member_id']) && $_SESSION['member_id']>0;
@@ -20,7 +20,7 @@ elseif ($page==='member-logout') {
 } elseif ($memberSignedIn && in_array($page,['member-login','member-register'],true)) { header('Location: '.url('member-dashboard'),true,303);exit; }
 else {
     try {
-        $memberModel=new Member(Database::connect(require PROJECT_ROOT . '/config/database.php'));
+        $memberModel=new Member(Database::connect(require PROJECT_ROOT . '/config/config.php'));
         if ($page==='member-register' && $method==='POST') {
             $memberValues['name']=input($_POST,'name');
             $memberValues['email']=strtolower(input($_POST,'email'));
@@ -75,4 +75,4 @@ else {
         http_response_code(503);$page='member-error';$title='Account temporarily unavailable';
     }
 }
-require PROJECT_ROOT . '/app/Views/layouts/main.php';
+require PROJECT_ROOT . '/app/views/layouts/main.php';
