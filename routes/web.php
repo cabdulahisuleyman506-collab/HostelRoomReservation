@@ -28,7 +28,9 @@ if ((!is_dir($sessionDir) && !@mkdir($sessionDir, 0700, true) && !is_dir($sessio
     exit('The reservation service is temporarily unavailable.');
 }
 session_save_path($sessionDir);
-session_set_cookie_params(['httponly'=>true, 'secure'=>!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', 'samesite'=>'Lax', 'path'=>'/']);
+// Railway terminates HTTPS before forwarding requests to Apache.
+$secureCookie = strtolower(Env::get('APP_ENV')) === 'production' || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+session_set_cookie_params(['httponly'=>true, 'secure'=>$secureCookie, 'samesite'=>'Lax', 'path'=>'/']);
 if (!@session_start()) {
     @error_log(date('c') . ' Session startup failed' . PHP_EOL, 3, PROJECT_ROOT . '/storage/logs/database.log');
     http_response_code(503);
