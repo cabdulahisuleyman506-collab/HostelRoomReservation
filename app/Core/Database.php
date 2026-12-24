@@ -37,13 +37,18 @@ final class Database
             }
             $options[PDO::MYSQL_ATTR_SSL_CA] = $ca;
             $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
-        } elseif (!in_array($config['host'], ['localhost', '127.0.0.1', '::1'], true)) {
+        } elseif (!in_array($config['host'], ['localhost', '127.0.0.1', '::1'], true)
+            && !(getenv('RAILWAY_ENVIRONMENT_ID') !== false
+                && getenv('DB_ALLOW_RAILWAY_PRIVATE') === 'true'
+                && strtolower($config['host']) === 'mysql.railway.internal')) {
             throw new RuntimeException('TLS is required for a remote database.');
         }
         $dsn = "mysql:host={$config['host']};port={$port};dbname={$config['database']};charset=utf8mb4";
         $pdo = new PDO($dsn, $config['username'], $config['password'], $options);
         if ($config['require_tls']) {
-            $cipher = $pdo->query("SHOW SESSION STATUS LIKE 'Ssl_cipher'")->fetch();
+            $statement = $pdo->prepare("SHOW SESSION STATUS LIKE 'Ssl_cipher'");
+            $statement->execute();
+            $cipher = $statement->fetch();
             if (empty($cipher['Value'])) {
                 throw new RuntimeException('The database connection did not negotiate TLS.');
             }

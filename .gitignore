@@ -26,6 +26,7 @@ id_ed25519*
 *.sql
 !/database/schema.sql
 !/database/seed.sql
+!/database/migrations/*.sql
 
 /storage/certs/*
 !/storage/certs/.gitkeep
@@ -33,3 +34,5 @@ id_ed25519*
 !/storage/logs/.gitkeep
 /storage/uploads/*
 !/storage/uploads/.gitkeep
+/storage/sessions/
+/storage/rate-limits/

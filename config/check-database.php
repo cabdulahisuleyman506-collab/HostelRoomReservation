@@ -10,7 +10,8 @@ try {
     require __DIR__ . '/bootstrap.php';
     $config = require __DIR__ . '/database.php';
     $pdo = Database::connect($config);
-    $pdo->query('SELECT 1');
+    $statement = $pdo->prepare('SELECT 1');
+    $statement->execute();
     echo "MySQL connection successful.\n";
 } catch (PDOException $error) {
     fwrite(STDERR, "MySQL connection failed. Check the host, port, database, credentials and TLS settings.\n");

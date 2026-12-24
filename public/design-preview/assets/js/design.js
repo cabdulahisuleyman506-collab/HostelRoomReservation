@@ -2,7 +2,7 @@
   'use strict';
   const $ = s => document.querySelector(s);
   const all = s => [...document.querySelectorAll(s)];
-  const initial = window.HAVEN_ROOMS || [];
+  const initial = window.HOSTEL_ROOMS || [];
   const sampleRequests = [
     {id:'HV-1042', guest:'Alex Morgan', room:'Private Double', stay:'12–15 May', guests:2, created:'2 May', status:'Pending'},
     {id:'HV-1043', guest:'Sam Taylor', room:'Social Dorm', stay:'18–20 May', guests:3, created:'4 May', status:'Pending'},
@@ -78,8 +78,8 @@
     $('#reference').textContent = /^HV-[A-Z0-9]{6}$/.test(ref || '') ? 'Preview reference: '+ref : 'Preview reference';
   }
   $('#login-form')?.addEventListener('submit', e => { e.preventDefault(); location.href = 'admin-dashboard.html'; });
-  let rooms = read('haven-demo-rooms', initial.map(r => ({...r,active:true})));
-  let requests = read('haven-demo-requests', sampleRequests);
+  let rooms = read('hostel-demo-rooms', initial.map(r => ({...r,active:true})));
+  let requests = read('hostel-demo-requests', sampleRequests);
   const roomRows = $('#admin-room-rows');
   const drawRooms = () => {
     if (!roomRows) return;
@@ -99,7 +99,7 @@
       del.addEventListener('click', () => {
         if (!linked && confirm('Delete this demo room?')) {
           rooms = rooms.filter(r => r.id !== existing.id);
-          save('haven-demo-rooms', rooms); location.href = 'admin-rooms.html';
+          save('hostel-demo-rooms', rooms); location.href = 'admin-rooms.html';
         }
       });
     }
@@ -108,7 +108,7 @@
       const data = new FormData(edit);
       const r = {id:existing?.id || 'demo-'+Date.now(), name:data.get('name'), capacity:Number(data.get('capacity')), price:Number(data.get('price')), type:data.get('type'), desc:data.get('desc'), active:data.has('active')};
       rooms = existing ? rooms.map(x => x.id === existing.id ? r : x) : [...rooms,r];
-      save('haven-demo-rooms', rooms); location.href = 'admin-rooms.html';
+      save('hostel-demo-rooms', rooms); location.href = 'admin-rooms.html';
     });
   }
   const requestRows = $('#request-rows');
@@ -130,7 +130,7 @@
     detail.innerHTML = '<h2>'+esc(r.id)+'</h2><p>Guest · '+esc(r.guest)+'</p><p>Room · '+esc(r.room)+'</p><p>Stay · '+esc(r.stay)+'</p><p>Guests · '+esc(r.guests)+'</p><p>Created · '+esc(r.created)+'</p><p>Status · '+badge(r.status)+'</p><form id="status-form"><label>New status<select name="status"><option>Approved</option><option>Rejected</option><option>Cancelled</option></select></label><button class="btn primary">Update status</button> <a class="btn outline" href="admin-requests.html">Back</a></form><p class="muted">Preview changes only. No database is updated.</p>';
     $('#status-form').addEventListener('submit', e => {
       e.preventDefault(); r.status = e.target.elements.status.value;
-      save('haven-demo-requests', requests); location.href = 'admin-requests.html';
+      save('hostel-demo-requests', requests); location.href = 'admin-requests.html';
     });
   }
   if ($('.stat-grid')) {

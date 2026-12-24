@@ -1,17 +1,8 @@
-<?php
-
-declare(strict_types=1);
-$title = htmlspecialchars(Env::get('APP_NAME', 'Hostel Room Reservation'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-?>
 <!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= $title ?></title>
-    <link rel="stylesheet" href="/assets/css/app.css">
-</head>
-<body>
-    <?php require PROJECT_ROOT . '/app/Views/public/home.php'; ?>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?= e($title) ?> | Hostel Room Reservation</title><?php if ($page === 'home'): ?><link rel="preload" as="image" href="/assets/images/amenities/lounge.webp"><?php endif; ?><link rel="stylesheet" href="/assets/css/app.css"><script src="/assets/js/app.js" defer></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="shell header-inner"><a class="brand" href="<?= e(url('home')) ?>"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">Hostel Room <span>Reservation</span></span></a><button class="menu-toggle" type="button" aria-controls="main-nav" aria-expanded="false">Menu ☰</button><nav id="main-nav" class="main-nav" aria-label="Main navigation"><a href="<?= e(url('home')) ?>" <?= $page === 'home' ? 'aria-current="page"' : '' ?>>Home</a><a href="<?= e(url('rooms')) ?>" <?= in_array($page, ['rooms','room','booking'], true) ? 'aria-current="page"' : '' ?>>Rooms</a><a href="<?= e(url('about')) ?>" <?= $page === 'about' ? 'aria-current="page"' : '' ?>>About</a><a href="<?= e(url(isset($_SESSION['member_id']) ? 'member-dashboard' : 'member-login')) ?>"><?= isset($_SESSION['member_id']) ? 'My reservations' : 'Member sign in' ?></a></nav><div class="header-action"><a class="btn primary" href="<?= e(url('rooms')) ?>">Find a room →</a></div></div></header>
+<main id="main">
+<?php if ($isAdmin && $adminSignedIn): ?><div class="shell admin-shell"><nav class="admin-nav" aria-label="Admin navigation"><a href="<?= e(url('admin-dashboard')) ?>" <?= $page === 'admin-dashboard' ? 'aria-current="page"' : '' ?>>Dashboard</a><a href="<?= e(url('admin-rooms')) ?>" <?= in_array($page, ['admin-rooms','admin-room'], true) ? 'aria-current="page"' : '' ?>>Rooms</a><a href="<?= e(url('admin-requests')) ?>" <?= in_array($page, ['admin-requests','admin-request'], true) ? 'aria-current="page"' : '' ?>>Reservations</a><form method="post" action="<?= e(url('admin-logout')) ?>"><input type="hidden" name="csrf_token" value="<?= e($_SESSION['admin_csrf']) ?>"><button class="btn outline" type="submit">Sign out</button></form></nav></div><?php endif; ?>
+<?php if ($isAdmin): require PROJECT_ROOT . '/app/Views/admin/pages.php'; elseif ($isMemberPage): require PROJECT_ROOT . '/app/Views/member/pages.php'; else: require PROJECT_ROOT . '/app/Views/public/pages.php'; endif; ?>
+</main><footer class="site-footer"><div class="shell footer-inner"><div><a class="brand" href="<?= e(url('home')) ?>"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">Hostel Room <span>Reservation</span></span></a><p>Room information and reservation requests for a fictional hostel.</p></div><div class="footer-links"><a href="<?= e(url('rooms')) ?>">Rooms</a><a href="<?= e(url('about')) ?>">About & contact</a><a href="<?= e(url('admin-login')) ?>">Admin access</a></div></div><div class="shell footer-bottom">Hostel Room Reservation · Fictional sample property</div></footer></body></html>
