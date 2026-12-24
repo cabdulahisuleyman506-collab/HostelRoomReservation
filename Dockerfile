@@ -5,6 +5,8 @@ RUN apt-get update \
     && docker-php-ext-configure gd --with-jpeg \
     && docker-php-ext-install pdo_mysql mbstring gd \
     && rm -rf /var/lib/apt/lists/* \
+    && a2dismod mpm_event mpm_worker \
+    && a2enmod mpm_prefork \
     && sed -i 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf \
     && printf '\n<Directory /var/www/html/public>\n    Options -Indexes\n    AllowOverride None\n    Require all granted\n</Directory>\n' >> /etc/apache2/apache2.conf
 
